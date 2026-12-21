@@ -2,6 +2,7 @@ package no.fdk.terms.security
 
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.stereotype.Component
+import java.security.MessageDigest
 
 private const val ROLE_ROOT_ADMIN = "system:root:admin"
 
@@ -41,9 +42,10 @@ class Authorizer(private val securityProperties: SecurityProperties) {
         return authorities?.contains(ROLE_ROOT_ADMIN) ?: false
     }
 
-    fun isFromFDKCluster(apiKey: String?): Boolean = when {
-        apiKey == null -> false
-        apiKey.contains(securityProperties.userApiKey) -> true
-        else -> false
+    fun isFromFDKCluster(apiKey: String?): Boolean {
+        val expected = securityProperties.userApiKey
+        return apiKey != null &&
+            expected.isNotBlank() &&
+            MessageDigest.isEqual(apiKey.toByteArray(), expected.toByteArray())
     }
 }
